@@ -58,7 +58,7 @@ This is the honest log of the build: every wall we hit, how we confirmed it was 
   2. Sending through the REST API returned **error 21654 "ContentSid Required"**, although we sent no template variables. Twilio's documentation lists that error only for requests that include template variables, so we could not resolve it.
 - Each test also spent the trial's 100 free messages, so we stopped after a fixed time box.
 
-**Result:** inbound only. We stopped after the time box instead of spending the hackathon on it.
+**Result:** inbound only. We stopped after the time box instead of spending more time on it.
 
 ---
 

@@ -4,7 +4,7 @@
 
 Mane Bazaar is a chat-first marketplace for women who run businesses from home and for small farmers in Karnataka. A seller sets up a shop, lists her products and manages her orders entirely from a chat: by speaking Kannada, sending a photo of her notebook, recording a short video, or tapping a button. Her shop appears at once on a public website where buyers can find her and order.
 
-Built for the **Meta Global AI Developer Hackathon 2026**, track *Build for Your World*, on **Meta Model API**.
+Built on **Meta Model API** (voice, vision and the agent), with a live **Flagsmith** experiment on how new sellers are invited to make their first listing.
 
 ---
 
@@ -145,11 +145,9 @@ WhatsApp is the channel these sellers actually use, and we built for the **Whats
 - Licence answers are general guidance, not legal advice.
 - Use photos you took yourself; listings are public.
 
-## Built during the hackathon
+## Team
 
-All code in this repository was written during the Meta Global AI Developer Hackathon (building period Oct 27 – Nov 4, 2026). The commit history starts on Nov 3, 2026.
-
-**Team:** Mohammed Ali Khan
+**Mohammed Ali Khan**
 
 ## Flagsmith first-listing test
 
