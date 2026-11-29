@@ -2,6 +2,8 @@
 
 **Her shop, in her language, in the chat she already uses.**
 
+![A seller's voice note in Telegram, and her live shop dashboard](docs/screenshots/00-hero-chat-and-dashboard.png)
+
 Mane Bazaar is a chat-first marketplace for women who run businesses from home and for small farmers in Karnataka. A seller sets up a shop, lists her products and manages her orders entirely from a chat: by speaking Kannada, sending a photo of her notebook, recording a short video, or tapping a button. Her shop appears at once on a public website where buyers can find her and order.
 
 Built on **Meta Model API** (voice, vision and the agent), with a live **Flagsmith** experiment on how new sellers are invited to make their first listing.
@@ -136,6 +138,7 @@ git clone https://github.com/Alikhan207/Mane-Bazaar.git
 cd Mane-Bazaar
 npm install
 cp .env.example .env        # fill in MODEL_API_KEY and TELEGRAM_TOKEN
+                            # optional: FLAGSMITH_ENVIRONMENT_KEY for the experiment
 node server.js
 ```
 
@@ -165,6 +168,8 @@ src/agent.js         Agent prompts and tools, website assistant, weekly review
 src/meta.js          Meta Model API calls: chat, transcription, photo and video reading,
                      search grounding, SAM 3.1, Muse Image, UPI links
 src/db.js            SQLite schema and small migrations
+src/first-listing.js Flagsmith experiment: flag lookup, Kannada invitations, trial records
+first-listing-results.js  Shown vs published per variant
 public/index.html    Public marketplace with filters and the Ask box
 public/dashboard.html  Seller dashboard (Kannada / English)
 public/app.css       Shared styles
@@ -186,6 +191,7 @@ WhatsApp is the channel these sellers actually use, and we built for the **Whats
 - SAM 3.1's mask is not yet used in the photo clean-up.
 - Licence answers are general guidance, not legal advice.
 - Use photos you took yourself; listings are public.
+- Live experiment counts are stored locally; they are not yet sent to Flagsmith as metric events.
 
 ## Team
 
