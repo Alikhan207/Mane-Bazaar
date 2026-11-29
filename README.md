@@ -47,6 +47,48 @@ Kannada / English dashboard to open or pause the shop, edit items, move orders f
 
 ---
 
+## Flagsmith experiment: voice-first vs typing-first
+
+**Question:** when a new Kannada-speaking seller is ready to add her first product, should we ask her to *type* it or to *send a voice note*?
+
+**Hypothesis:** inviting her to send a voice note first raises the share of sellers who publish a first listing within 24 hours by at least 10 percentage points, compared with inviting her to type first.
+
+| | Control: `type_first` | Variant: `voice_first` |
+|---|---|---|
+| First invitation (Kannada) | "Type the item name, price and quantity. You can also send a voice note." | "Send the item name, price and quantity as a voice note. You can also type." |
+| Split | 50% | 50% |
+
+- **Flag:** `first_listing_prompt` (string flag), evaluated per seller with a stable hash of her shop token as the Flagsmith identity.
+- **Who is in it:** new sellers who chose Kannada and finished the shop profile, with no items yet. Both groups can still type or speak; only the first invitation changes. If the flag lookup fails or the flag is off, the normal reply is used.
+- **Metric:** first listing published. *Shown* is recorded after Telegram accepts the invitation; *published* when her first item is saved, which only happens after she confirms the bot's read-back.
+
+![Flagsmith experiment: hypothesis, flag first_listing_prompt, 50/50 rollout](docs/screenshots/09-flagsmith-experiment-setup.png)
+
+A live test shop set up entirely in Kannada, then a voice note read back before saving. The first voice note was unclear, so the bot asked again; it saved "baby frock, ₹1000 each, 100 pieces" only after the seller tapped *Yes, save*.
+
+![Onboarding a test seller in Kannada](docs/screenshots/10-kannada-onboarding.png)
+
+![Voice note heard, read back in Kannada and saved after confirmation](docs/screenshots/11-voice-note-read-back.png)
+
+**Results so far**
+
+- **Live Telegram tests:** 2 test sellers, one per variant. Both published (1/1 each). This shows both journeys work end to end; it is far too small to pick a winner.
+- **Simulated traffic:** 20 simulated users sent to Flagsmith to check the experiment and metric setup (13 control, 46.2% published; 7 variant, 57.1%). This is a pipeline check, not a result.
+- The live counts are stored locally (`first_listing_trials` in SQLite). Sending these events to Flagsmith's metrics is the next step.
+
+![Live Telegram tests: type_first 1/1 and voice_first 1/1 published](docs/screenshots/12-live-telegram-results.png)
+
+![Simulated traffic in Flagsmith: 20 users, a pipeline check only](docs/screenshots/13-flagsmith-simulated-traffic.png)
+
+**Run it**
+
+1. In Flagsmith (Development), create the string flag `first_listing_prompt` with control `type_first` and variation `voice_first` at 50% each.
+2. Put `FLAGSMITH_ENVIRONMENT_KEY` (Development, SDK Keys) in your `.env`.
+3. Start the bot with `node server.js`, use a fresh Telegram account, choose Kannada and finish the shop profile.
+4. Run `node first-listing-results.js` to see sellers shown and published per variant.
+
+---
+
 ## Meta models used
 
 | Model | What it does here |
@@ -148,21 +190,3 @@ WhatsApp is the channel these sellers actually use, and we built for the **Whats
 ## Team
 
 **Mohammed Ali Khan**
-
-## Flagsmith first-listing test
-
-In Development, enable the string flag `first_listing_prompt` with control
-`type_first` and variation `voice_first` at 50% each. Add
-`FLAGSMITH_ENVIRONMENT_KEY` from Development SDK Keys to your local .env.
-Start the bot with `node server.js`. Use a fresh Telegram seller, select
-Kannada, and finish the shop profile. The bot requests the identity flag using a
-stable hash of the shop token. It sends either the typing-first or voice-first
-invitation. Both input methods remain available. If the lookup fails or the
-flag is disabled, the normal onboarding reply is used.
-
-The local SQLite table first_listing_trials records shown_at after Telegram
-accepts the invitation and published_at on the first subsequent item insertion.
-Run `node first-listing-results.js` from the project directory to compare
-unique sellers with a saved listing divided by sellers sent each invitation.
-These counts are local. A Flagsmith dashboard experiment requires separate
-event ingestion and metric configuration.
