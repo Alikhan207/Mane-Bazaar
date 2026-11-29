@@ -82,13 +82,20 @@ A live test shop set up entirely in Kannada, then a voice note read back before 
 **Results so far**
 
 - **Live Telegram tests:** 2 test sellers, one per variant. Both published (1/1 each). This shows both journeys work end to end; it is far too small to pick a winner.
-- **Simulated traffic:** 20 simulated users sent to Flagsmith to check the experiment and metric setup (13 control, 46.2% published; 7 variant, 57.1%). This is a pipeline check, not a result.
+- **Simulated traffic in Flagsmith:** 420 simulated sellers sent through the same SDK calls as the bot, at assumed publish rates of 40% (type-first) and 52% (voice-first):
+
+  | Variant | Exposures | Published | Win probability |
+  |---|---|---|---|
+  | Control: `type_first` | 207 | 41.1% | 4% |
+  | Variant: `voice_first` | 213 | 50.7% | **96%** |
+
+  Flagsmith gives voice-first a **96% chance to be best**, with a relative lift of +23.5% (+9.6 percentage points). The 95% credible interval for the lift (−2.5% to +49.5%) still includes zero, and +9.6 points is just under our 10-point target. **Decision:** ship `voice_first` as the default invitation, and keep measuring on real sellers. These rates are assumptions, so this shows the pipeline and how we decide, not real seller behaviour. (Flagsmith's "users enrolled" shows 820 because an earlier run sent exposures without the variant key; only the 420 attributed sellers are in the analysis.)
 - The bot also keeps a local copy of every trial (`first_listing_trials` in SQLite); `node first-listing-results.js` prints it.
 - `scripts/simulate-first-listing.js` sends simulated sellers through the **same SDK calls** (flag evaluation, exposure, conversion). The publish rates it uses are assumptions set on the command line, so its results show the experiment pipeline and how we would decide, not real seller behaviour.
 
 ![Live Telegram tests: type_first 1/1 and voice_first 1/1 published](docs/screenshots/12-live-telegram-results.png)
 
-![Simulated traffic in Flagsmith: 20 users, a pipeline check only](docs/screenshots/13-flagsmith-simulated-traffic.png)
+![Flagsmith results on simulated traffic: voice_first 96% chance to be best](docs/screenshots/14-flagsmith-results-simulated.png)
 
 **Run it**
 
@@ -201,7 +208,7 @@ WhatsApp is the channel these sellers actually use, and we built for the **Whats
 - SAM 3.1's mask is not yet used in the photo clean-up.
 - Licence answers are general guidance, not legal advice.
 - Use photos you took yourself; listings are public.
-- The experiment has only two live test sellers so far; the Flagsmith results come mainly from simulated traffic.
+- The experiment has only two live test sellers so far; the Flagsmith result comes from simulated traffic at assumed rates.
 
 ## Team
 

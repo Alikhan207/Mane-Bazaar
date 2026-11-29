@@ -2,3 +2,8 @@
 node_modules/
 data/
 uploads/
+
+# Local experiment trial copies and demo recordings
+trial-*/
+*.mp4
+*.mov

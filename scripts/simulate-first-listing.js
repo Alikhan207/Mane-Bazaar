@@ -23,10 +23,10 @@ let skipped = 0;
 
 async function seller() {
   const identity = "sim-" + randomUUID();
-  const flag = (await fs.getIdentityFlags(identity)).getFlag(FLAG);
+  // getExperimentFlag evaluates the flag and records the exposure (variant key + experiment id).
+  const flag = await fs.getExperimentFlag(FLAG, identity);
   const variant = flag?.value;
   if (!flag?.enabled || !flag.experiment?.inExperiment || !tally[variant]) { skipped++; return; }
-  fs.trackExposureEvent(FLAG, { identifier: identity, value: variant, metadata: { simulated: true } });
   tally[variant].shown++;
   if (Math.random() < rate[variant]) {
     fs.trackEvent(EVENT, { identifier: identity, metadata: { simulated: true, variant } });

@@ -59,7 +59,8 @@ export async function firstInvitation(id, seller) {
     const flag = (await fs.getIdentityFlags(identity)).getFlag(FLAG);
     const variant = flag?.value;
     if (flag?.enabled && Object.hasOwn(prompts, variant)) {
-      return { text: prompts[variant], buttons: [], variant, identity, inExperiment: !!flag.experiment?.inExperiment };
+      return { text: prompts[variant], buttons: [], variant, identity,
+        inExperiment: !!flag.experiment?.inExperiment, variantKey: flag.variant, experimentId: flag.experiment?.id };
     }
   } catch (err) {
     console.warn("Flagsmith first listing:", err.message);
@@ -72,8 +73,9 @@ export function recordInvitation(id, inv) {
   db.prepare("INSERT OR IGNORE INTO first_listing_trials(chat_id,variant,identity,in_experiment) VALUES(?,?,?,?)")
     .run(id, inv.variant, inv.identity, inv.inExperiment ? 1 : 0);
   const fs = flagsmith();
-  if (fs && inv.inExperiment) {
-    fs.trackExposureEvent(FLAG, { identifier: inv.identity, value: inv.variant });
+  if (fs && inv.inExperiment && inv.variantKey !== undefined) {
+    // Same payload the SDK's getExperimentFlag sends: the variant key and the experiment id.
+    fs.trackExposureEvent(FLAG, { identifier: inv.identity, value: inv.variantKey, metadata: { experiment_id: inv.experimentId } });
     fs.flushEvents().catch((e) => console.warn("Flagsmith flush:", e.message));
   }
 }
