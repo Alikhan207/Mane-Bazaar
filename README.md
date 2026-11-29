@@ -2,7 +2,7 @@
 
 **Her shop, in her language, in the chat she already uses.**
 
-**▶ Demo video (2:44):** [youtu.be/B8VN2t7q180](https://youtu.be/B8VN2t7q180), covering the product and the Flagsmith experiment.
+**▶ Demo video (2:59):** [youtu.be/oBZGEV2-KTw](https://youtu.be/oBZGEV2-KTw), covering the product and the Flagsmith experiment.
 
 ![A seller's voice note in Telegram, and her live shop dashboard](docs/screenshots/00-hero-chat-and-dashboard.png)
 
@@ -53,7 +53,7 @@ Kannada / English dashboard to open or pause the shop, edit items, move orders f
 
 ## Flagsmith experiment: voice-first vs typing-first
 
-*Walkthrough in the [demo video](https://youtu.be/B8VN2t7q180) from 1:11.*
+*Walkthrough in the [demo video](https://youtu.be/oBZGEV2-KTw) from 1:11.*
 
 **Question:** when a new Kannada-speaking seller is ready to add her first product, should we ask her to *type* it or to *send a voice note*?
 
