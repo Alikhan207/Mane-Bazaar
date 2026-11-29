@@ -1,3 +1,4 @@
+import { firstInvitation, readyForListing } from "./first-listing.js";
 import { db, today, ensureSeller } from "./db.js";
 import { meta, MODEL, upiLink, groundedAnswer } from "./meta.js";
 
@@ -252,14 +253,17 @@ function splitButtons(out) {
 }
 
 export async function handle(id, text, notify, onPolish) {
-  ensureSeller(id);
+  const startedReady = readyForListing(ensureSeller(id));
   const hist = db.prepare("SELECT role,content FROM messages WHERE chat_id=? ORDER BY id DESC LIMIT 12").all(id).reverse();
   const messages = [{ role: "system", content: system(id) }, ...hist, { role: "user", content: text }];
   for (let i = 0; i < 6; i++) {
     const m = (await meta.chat.completions.create({ model: MODEL, messages, tools })).choices[0].message;
     if (!m.tool_calls?.length) {
       const ins = db.prepare("INSERT INTO messages(chat_id,role,content) VALUES(?,?,?)");
-      ins.run(id, "user", text); ins.run(id, "assistant", m.content || "");
+      const invitation = startedReady ? null : await firstInvitation(id, ensureSeller(id));
+      ins.run(id, "user", text);
+      ins.run(id, "assistant", invitation?.text ?? m.content ?? "");
+      if (invitation) return invitation;
       const out = splitButtons(m.content);
       return { text: out.text || "...", buttons: out.buttons };
     }

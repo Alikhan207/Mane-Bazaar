@@ -150,3 +150,21 @@ WhatsApp is the channel these sellers actually use, and we built for the **Whats
 All code in this repository was written during the Meta Global AI Developer Hackathon (building period Oct 27 – Nov 4, 2026). The commit history starts on Nov 3, 2026.
 
 **Team:** Mohammed Ali Khan
+
+## Flagsmith first-listing test
+
+In Development, enable the string flag `first_listing_prompt` with control
+`type_first` and variation `voice_first` at 50% each. Add
+`FLAGSMITH_ENVIRONMENT_KEY` from Development SDK Keys to your local .env.
+Start the bot with `node server.js`. Use a fresh Telegram seller, select
+Kannada, and finish the shop profile. The bot requests the identity flag using a
+stable hash of the shop token. It sends either the typing-first or voice-first
+invitation. Both input methods remain available. If the lookup fails or the
+flag is disabled, the normal onboarding reply is used.
+
+The local SQLite table first_listing_trials records shown_at after Telegram
+accepts the invitation and published_at on the first subsequent item insertion.
+Run `node first-listing-results.js` from the project directory to compare
+unique sellers with a saved listing divided by sellers sent each invitation.
+These counts are local. A Flagsmith dashboard experiment requires separate
+event ingestion and metric configuration.

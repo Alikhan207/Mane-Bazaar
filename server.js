@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { recordInvitation } from "./src/first-listing.js";
 import express from "express";
 import fs from "node:fs";
 import { Bot, InlineKeyboard, InputFile } from "grammy";
@@ -34,7 +35,9 @@ const say = async (ctx, id, out) => {
     return ctx.reply(r.text, { reply_markup: kb });
   }
   choices.delete(id);
-  return ctx.reply(r.text);
+  const sent = await ctx.reply(r.text);
+  if (r.variant) recordInvitation(id, r.variant);
+  return sent;
 };
 
 // SAM 3.1 finds the product, Muse Image redraws it on a clean background.
