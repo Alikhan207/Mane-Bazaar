@@ -66,7 +66,10 @@ Kannada / English dashboard to open or pause the shop, edit items, move orders f
 
 - **Flag:** `first_listing_prompt` (string flag), evaluated per seller with a stable hash of her shop token as the Flagsmith identity.
 - **Who is in it:** new sellers who chose Kannada and finished the shop profile, with no items yet. Both groups can still type or speak; only the first invitation changes. If the flag lookup fails or the flag is off, the normal reply is used.
-- **Metric:** first listing published. *Shown* is recorded after Telegram accepts the invitation; *published* when her first item is saved, which only happens after she confirms the bot's read-back.
+- **Metric:** first listing published, from real app events sent with the Flagsmith Node.js SDK (`enableEvents: true`):
+  - **Exposure:** `trackExposureEvent('first_listing_prompt')`, sent only after Telegram accepts the invitation, and only for sellers Flagsmith has enrolled in the experiment.
+  - **Conversion:** `trackEvent('first_listing_published')`, sent once, when her first item is saved, which only happens after she confirms the bot's read-back.
+  - The seller's Flagsmith identity is a hash of her shop token, so no phone number or chat id leaves the app.
 
 ![Flagsmith experiment: hypothesis, flag first_listing_prompt, 50/50 rollout](docs/screenshots/09-flagsmith-experiment-setup.png)
 
@@ -80,7 +83,8 @@ A live test shop set up entirely in Kannada, then a voice note read back before 
 
 - **Live Telegram tests:** 2 test sellers, one per variant. Both published (1/1 each). This shows both journeys work end to end; it is far too small to pick a winner.
 - **Simulated traffic:** 20 simulated users sent to Flagsmith to check the experiment and metric setup (13 control, 46.2% published; 7 variant, 57.1%). This is a pipeline check, not a result.
-- The live counts are stored locally (`first_listing_trials` in SQLite). Sending these events to Flagsmith's metrics is the next step.
+- The bot also keeps a local copy of every trial (`first_listing_trials` in SQLite); `node first-listing-results.js` prints it.
+- `scripts/simulate-first-listing.js` sends simulated sellers through the **same SDK calls** (flag evaluation, exposure, conversion). The publish rates it uses are assumptions set on the command line, so its results show the experiment pipeline and how we would decide, not real seller behaviour.
 
 ![Live Telegram tests: type_first 1/1 and voice_first 1/1 published](docs/screenshots/12-live-telegram-results.png)
 
@@ -92,6 +96,7 @@ A live test shop set up entirely in Kannada, then a voice note read back before 
 2. Put `FLAGSMITH_ENVIRONMENT_KEY` (Development, SDK Keys) in your `.env`.
 3. Start the bot with `node server.js`, use a fresh Telegram account, choose Kannada and finish the shop profile.
 4. Run `node first-listing-results.js` to see sellers shown and published per variant.
+5. Optional, simulated traffic: `node scripts/simulate-first-listing.js 400 0.40 0.52` (sellers, type-first rate, voice-first rate). Set `FLAGSMITH_CONVERSION_EVENT` if your metric uses a different event name.
 
 ---
 
@@ -173,7 +178,8 @@ src/meta.js          Meta Model API calls: chat, transcription, photo and video 
                      search grounding, SAM 3.1, Muse Image, UPI links
 src/db.js            SQLite schema and small migrations
 src/first-listing.js Flagsmith experiment: flag lookup, Kannada invitations, trial records
-first-listing-results.js  Shown vs published per variant
+first-listing-results.js  Shown vs published per variant (local copy)
+scripts/simulate-first-listing.js  Simulated sellers through the same Flagsmith SDK calls
 public/index.html    Public marketplace with filters and the Ask box
 public/dashboard.html  Seller dashboard (Kannada / English)
 public/app.css       Shared styles
@@ -195,7 +201,7 @@ WhatsApp is the channel these sellers actually use, and we built for the **Whats
 - SAM 3.1's mask is not yet used in the photo clean-up.
 - Licence answers are general guidance, not legal advice.
 - Use photos you took yourself; listings are public.
-- Live experiment counts are stored locally; they are not yet sent to Flagsmith as metric events.
+- The experiment has only two live test sellers so far; the Flagsmith results come mainly from simulated traffic.
 
 ## Team
 

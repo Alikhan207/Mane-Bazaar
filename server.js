@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { recordInvitation } from "./src/first-listing.js";
+import { recordInvitation, reportFirstListing, closeFlagsmith } from "./src/first-listing.js";
 import express from "express";
 import fs from "node:fs";
 import { Bot, InlineKeyboard, InputFile } from "grammy";
@@ -32,11 +32,14 @@ const say = async (ctx, id, out) => {
     choices.set(id, r.buttons);
     const kb = new InlineKeyboard();
     r.buttons.forEach((b, i) => { kb.text(b.slice(0, 40), "c:" + i); if (i % 2 === 1) kb.row(); });
-    return ctx.reply(r.text, { reply_markup: kb });
+    const sentKb = await ctx.reply(r.text, { reply_markup: kb });
+    reportFirstListing(id);
+    return sentKb;
   }
   choices.delete(id);
   const sent = await ctx.reply(r.text);
-  if (r.variant) recordInvitation(id, r.variant);
+  if (r.variant) recordInvitation(id, r);
+  reportFirstListing(id);
   return sent;
 };
 
@@ -314,3 +317,8 @@ bot.catch((err) => {
 
 app.listen(3000, () => console.log("Website: http://localhost:3000"));
 bot.start({ onStart: (b) => { BOT_USERNAME = b.username; console.log("Telegram bot running as @" + b.username); } });
+
+// Send any buffered Flagsmith events before the process exits.
+for (const sig of ["SIGINT", "SIGTERM"]) {
+  process.once(sig, async () => { await bot.stop(); await closeFlagsmith(); process.exit(0); });
+}
